@@ -21,6 +21,13 @@ function currentStyle(): Style {
 
 function applyStyle(style: Style): void {
   document.documentElement.setAttribute("data-style", style);
+  const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  if (icon) {
+    icon.href = icon.href.replace(
+      /favicon(-serious)?\.svg$/,
+      style === "color" ? "favicon.svg" : "favicon-serious.svg",
+    );
+  }
   listeners.forEach((notify) => notify());
 }
 
