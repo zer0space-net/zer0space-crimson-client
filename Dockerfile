@@ -20,9 +20,11 @@ COPY . .
 RUN npm run build
 
 # --- serve -----------------------------------------------------------------
-FROM nginx:1.27-alpine
+FROM nginx:1.30-alpine
 RUN rm -f /etc/nginx/conf.d/default.conf
 COPY nginx.conf /etc/nginx/conf.d/crimson.conf
+# A config the new nginx rejects fails the build instead of the running site.
+RUN nginx -t
 COPY --from=build /app/dist /usr/share/nginx/html
 
 # Unprivileged: nginx:alpine can run its workers as the built-in nginx user.
