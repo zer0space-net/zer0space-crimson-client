@@ -32,6 +32,11 @@
   --border:        color-mix(in srgb, var(--accent) 20%, rgba(210, 170, 185, 0.12));
   --border-strong: color-mix(in srgb, var(--accent) 32%, rgba(210, 170, 185, 0.22));
 
+  /* Bare channels for the tones used at varying opacity, so serious mode can
+     swap them for neutral greys: rgb(var(--c-field) / 0.5). */
+  --c-field: 10 6 10;
+  --c-shade: 8 4 8;
+
   --text: #f6eef0;
   --text-dim: #c2a9b1;
   --text-faint: #8f6f78;
@@ -145,12 +150,12 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* --- Forms --------------------------------------------------------------- */
 .input, select.input {
   width: 100%; padding: 12px 15px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-  background: rgba(10, 6, 10, 0.68); color: var(--text); font-size: 0.96rem;
+  background: rgb(var(--c-field) / 0.68); color: var(--text); font-size: 0.96rem;
   transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease), background 0.18s;
 }
 .input::placeholder { color: var(--text-faint); }
 .input:hover { border-color: var(--border-strong); }
-.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: rgba(10, 6, 10, 0.9); }
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: rgb(var(--c-field) / 0.9); }
 
 /* --- Badges -------------------------------------------------------------- */
 .badge {
@@ -175,3 +180,51 @@ ul { margin: 0; padding: 0; list-style: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; } }
+
+/* --- Serious mode -------------------------------------------------------- */
+/* The default look: grey-black surfaces, white as the only accent, no
+   starfield, no May. Values mirror zer0space-dashboard/static/css/serious.css;
+   change them together. The attribute is set by src/lib/style.ts. */
+
+:root[data-style="serious"] {
+  /* !important because a custom accent is written as an inline style on <html>.
+     The stored colour survives underneath and returns with the other style. */
+  --accent: #ececee !important;
+  --accent-soft: rgba(255, 255, 255, 0.08);
+  --accent-line: rgba(255, 255, 255, 0.2);
+  --accent-glow: transparent;
+  --accent-ink: #111113;
+
+  --bg: #111113;
+  --bg-2: #151517;
+  --bg-3: #1c1c1f;
+  --glass: #18181a;
+  --glass-2: #1f1f22;
+  --glass-solid: #18181a;
+  --border: #29292d;
+  --border-strong: #3b3b41;
+
+  --text: #f3f3f4;
+  --text-dim: #ababb2;
+  --text-faint: #87878f;
+  --ok: #4cc38a;
+  --warn: #e2b04a;
+  --crit: #ee6a72;
+
+  --radius-sm: 7px;
+  --radius: 10px;
+  --radius-lg: 12px;
+  --shadow-glow: none;
+  --blur: none;
+  --shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+  --c-field: 13 13 15;
+  --c-shade: 10 10 11;
+}
+
+:root[data-style="serious"] .sky { background: var(--bg); }
+:root[data-style="serious"] .glass { box-shadow: none; }
+:root[data-style="serious"] .glass::before { display: none; }
+:root[data-style="serious"] .btn-primary { --btn-bg: var(--accent); }
+:root[data-style="serious"] .btn-primary:hover { --btn-bg: #fff; }
+:root[data-style="serious"] .btn:hover { transform: none; border-color: var(--border-strong); }
+:root[data-style="serious"] .badge { letter-spacing: 0.02em; text-transform: none; font-size: 0.74rem; }

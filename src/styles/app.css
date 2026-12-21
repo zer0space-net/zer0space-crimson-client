@@ -25,7 +25,7 @@
 .search-inline svg { position: absolute; left: 12px; width: 17px; height: 17px; color: var(--text-faint); pointer-events: none; }
 .search-inline input {
   width: 230px; padding: 9px 12px 9px 36px; border-radius: var(--radius-pill);
-  border: 1px solid var(--border); background: rgba(10,6,10,0.6); color: var(--text); font-size: 0.88rem;
+  border: 1px solid var(--border); background: rgb(var(--c-field) / 0.6); color: var(--text); font-size: 0.88rem;
   transition: width 0.2s var(--ease), border-color 0.18s;
 }
 .search-inline input:focus { outline: none; width: 280px; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -176,7 +176,7 @@
 .lang-toggle {
   display: inline-flex; padding: 3px; gap: 3px; width: max-content;
   border: 1px solid var(--border); border-radius: var(--radius-pill);
-  background: rgba(10, 6, 10, 0.5);
+  background: rgb(var(--c-field) / 0.5);
 }
 .lang-toggle button {
   border: 0; background: transparent; color: var(--text-faint);
@@ -216,7 +216,7 @@
 .seg {
   display: inline-flex; padding: 3px; gap: 3px; width: max-content;
   border: 1px solid var(--border); border-radius: var(--radius-pill);
-  background: rgba(10, 6, 10, 0.5);
+  background: rgb(var(--c-field) / 0.5);
 }
 .seg button {
   border: 0; background: transparent; color: var(--text-faint);
@@ -291,7 +291,7 @@
 .news-cats {
   display: inline-flex; padding: 3px; gap: 3px; width: max-content;
   border: 1px solid var(--border); border-radius: var(--radius-pill);
-  background: rgba(10, 6, 10, 0.5);
+  background: rgb(var(--c-field) / 0.5);
 }
 .news-cats button {
   border: 0; background: transparent; color: var(--text-faint);
@@ -340,7 +340,7 @@
 .news-card-ph { position: absolute; inset: 0; background: var(--glass-2); }
 .news-card-shade {
   position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(8, 4, 8, 0.05) 0%, rgba(8, 4, 8, 0.55) 55%, rgba(8, 4, 8, 0.93) 100%);
+  background: linear-gradient(180deg, rgb(var(--c-shade) / 0.05) 0%, rgb(var(--c-shade) / 0.55) 55%, rgb(var(--c-shade) / 0.93) 100%);
 }
 .news-card-body {
   position: absolute; inset: auto 0 0 0; padding: 12px 14px;
@@ -398,7 +398,7 @@
 .poster-hover {
   position: absolute; inset: 0; display: flex; flex-direction: column;
   justify-content: space-between; padding: 12px; opacity: 0;
-  background: linear-gradient(180deg, rgba(8, 4, 8, 0.1) 0%, rgba(8, 4, 8, 0.35) 45%, rgba(8, 4, 8, 0.92) 100%);
+  background: linear-gradient(180deg, rgb(var(--c-shade) / 0.1) 0%, rgb(var(--c-shade) / 0.35) 45%, rgb(var(--c-shade) / 0.92) 100%);
   transition: opacity 0.18s var(--ease); pointer-events: none;
 }
 .poster:hover .poster-hover { opacity: 1; }
@@ -608,3 +608,42 @@
   .search-page .btn { width: 100%; }
   .tab { font-size: 0.62rem; }
 }
+
+/* --- Style switch -------------------------------------------------------- */
+/* Serious mode on/off, the same control as the dashboard's. On means serious. */
+.style-switch {
+  display: inline-flex; align-items: center; gap: 9px; padding: 5px 6px;
+  border: 0; border-radius: var(--radius-sm); background: transparent;
+  color: var(--text-dim); font-size: 0.78rem; font-weight: 560;
+  white-space: nowrap; cursor: pointer;
+}
+.style-switch:hover { color: var(--text); }
+.style-switch-track {
+  position: relative; flex: none; width: 32px; height: 18px;
+  border-radius: var(--radius-pill); border: 1px solid var(--border-strong);
+  background: rgba(0, 0, 0, 0.35);
+  transition: background 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+.style-switch-track::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px;
+  border-radius: 50%; background: var(--text-dim);
+  transition: transform 0.18s var(--ease), background 0.18s var(--ease);
+}
+.style-switch[aria-checked="true"] .style-switch-track { background: var(--accent); border-color: var(--accent); }
+.style-switch[aria-checked="true"] .style-switch-track::after { transform: translateX(14px); background: var(--bg); }
+/* The bar has no room for it on a phone; Settings carries the same choice. */
+@media (max-width: 768px) { .topbar .style-switch { display: none; } }
+/* Between the two, the label is what can go; the name stays as aria-label. */
+@media (max-width: 1240px) { .topbar .style-switch-label { display: none; } }
+
+/* --- Serious mode -------------------------------------------------------- */
+
+:root[data-style="serious"] .brand-mark { background: transparent; border-color: var(--border-strong); }
+:root[data-style="serious"] .wordmark { letter-spacing: 0.06em; }
+:root[data-style="serious"] .wordmark .x { color: var(--text-faint); }
+:root[data-style="serious"] :is(.lang-toggle, .seg, .news-cats) button[aria-pressed="true"] { background: var(--accent); }
+:root[data-style="serious"] :is(.poster:hover .poster-img, .news-card:hover) { transform: none; border-color: var(--text-faint); }
+:root[data-style="serious"] :is(.news-cat-anime, .news-cat-series, .news-cat-movie) { background: rgba(255, 255, 255, 0.2); }
+:root[data-style="serious"] .news-badge { background: var(--accent); box-shadow: none; }
+:root[data-style="serious"] :is(.news-rate, .poster-hover-rate) { color: inherit; }
+:root[data-style="serious"] .site-foot :is(a, .credit) { text-decoration: underline; text-underline-offset: 3px; }

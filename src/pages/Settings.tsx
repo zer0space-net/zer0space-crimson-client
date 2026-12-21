@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useI18n, type Lang } from "../lib/i18n";
 import { ACCENTS, currentStored, setAccent } from "../lib/theme";
+import { setStyle, useStyle, type Style } from "../lib/style";
 import {
   getLangPref,
   setLangPref,
@@ -16,6 +17,7 @@ import {
 
 export default function Settings() {
   const { t, lang, setLang } = useI18n();
+  const style = useStyle();
   const [stored, setStored] = useState(currentStored);
   const [langPref, setPref] = useState(getLangPref);
   const [dubSub, setDub] = useState<DubSub>(getDubSub);
@@ -69,31 +71,45 @@ export default function Settings() {
           </div>
         </section>
 
-        {/* Accent colour */}
+        {/* Style, and the accent colour that only the colourful one shows */}
         <section className="panel glass">
           <header className="panel-head">
             <h2>{t("set.appearance")}</h2>
           </header>
           <div className="panel-body stack gap-10">
-            <label className="faint" style={{ fontSize: "0.82rem" }}>
-              {t("set.accent")}
-            </label>
-            <div className="swatches">
-              {ACCENTS.map((a) => (
-                <button
-                  key={a.id}
-                  type="button"
-                  className="swatch"
-                  title={a.label}
-                  aria-pressed={stored.toLowerCase() === a.stored.toLowerCase()}
-                  style={{ background: a.color, color: a.color }}
-                  onClick={() => pickAccent(a.stored)}
-                />
+            <div className="seg" role="group" aria-label={t("set.style")}>
+              {(["serious", "color"] as Style[]).map((s) => (
+                <button key={s} type="button" aria-pressed={style === s} onClick={() => setStyle(s)}>
+                  {t(s === "serious" ? "set.styleSerious" : "set.styleColor")}
+                </button>
               ))}
             </div>
             <p className="faint" style={{ fontSize: "0.78rem" }}>
-              {t("set.accentHint")}
+              {t(style === "serious" ? "set.styleSeriousHint" : "set.styleColorHint")}
             </p>
+            {style === "color" && (
+              <>
+                <label className="faint" style={{ fontSize: "0.82rem" }}>
+                  {t("set.accent")}
+                </label>
+                <div className="swatches">
+                  {ACCENTS.map((a) => (
+                    <button
+                      key={a.id}
+                      type="button"
+                      className="swatch"
+                      title={a.label}
+                      aria-pressed={stored.toLowerCase() === a.stored.toLowerCase()}
+                      style={{ background: a.color, color: a.color }}
+                      onClick={() => pickAccent(a.stored)}
+                    />
+                  ))}
+                </div>
+                <p className="faint" style={{ fontSize: "0.78rem" }}>
+                  {t("set.accentHint")}
+                </p>
+              </>
+            )}
           </div>
         </section>
 

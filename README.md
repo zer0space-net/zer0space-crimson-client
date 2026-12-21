@@ -21,6 +21,9 @@ repo) is built by zer0space in the zer0space design language, with May; the
 - A **React + Vite + TypeScript SPA** in the zer0space look (near-black space,
   frosted glass, starfield, May) — the single accent shifted from zer0space blue
   to **crimson**, so the whole UI reads as the crossover it is.
+- Has two styles, shared with the dashboard and Music through
+  `localStorage['zs-style']`: **serious** (default: grey-black, no stars, no May)
+  and **colourful** (the look described above). See `src/lib/style.ts`.
 - Talks to the Crimson Haven backend over a **same-origin, relative `/crimson/api`
   base**. The zer0space dashboard reverse-proxies that to the backend, so there is
   no CORS and no backend hostname in the bundle.

@@ -5,6 +5,7 @@ import Starfield from "./Starfield";
 import Chibi from "./Chibi";
 import { BRAND } from "../lib/config";
 import { useI18n, type Lang } from "../lib/i18n";
+import { setStyle, useStyle } from "../lib/style";
 
 // The five destinations, in one list so the topbar links and the phone tab bar
 // can never drift apart. A drawer was the other option and it is the wrong one
@@ -71,6 +72,7 @@ function DestIcon({ children }: { children: React.ReactNode }) {
 export default function Layout() {
   const navigate = useNavigate();
   const { t, lang, setLang } = useI18n();
+  const style = useStyle();
   const [q, setQ] = useState("");
 
   function onSearch(e: React.FormEvent) {
@@ -82,11 +84,23 @@ export default function Layout() {
   return (
     <>
       <div className="sky" aria-hidden="true" />
-      <Starfield />
+      {style === "color" && <Starfield />}
       <div className="app-shell">
         <header className="topbar">
           <div className="shell topbar-inner">
             <Wordmark />
+            <button
+              type="button"
+              className="style-switch"
+              role="switch"
+              aria-checked={style === "serious"}
+              aria-label={t("set.styleToggle")}
+              title={t("set.styleToggle")}
+              onClick={() => setStyle(style === "serious" ? "color" : "serious")}
+            >
+              <span className="style-switch-track" aria-hidden="true" />
+              <span className="style-switch-label">{t("set.styleToggle")}</span>
+            </button>
             <nav className="nav" aria-label="Hauptnavigation">
               {/* The class is set explicitly rather than left to NavLink's
                   default, which is `active` — the stylesheet has always styled
@@ -165,7 +179,7 @@ export default function Layout() {
           ))}
         </nav>
       </div>
-      <Chibi />
+      {style === "color" && <Chibi />}
     </>
   );
 }
