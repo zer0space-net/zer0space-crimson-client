@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "./api";
+import { api, ApiError } from "./api";
 
 // Whether per-user account features (favourites, progress, continue-watching)
 // are available — i.e. the dashboard SSO broker is wired and /account/me works.
@@ -17,8 +17,11 @@ function probe(): Promise<boolean> {
         cached = true;
         return true;
       })
-      .catch(() => {
-        cached = false;
+      .catch((error: unknown) => {
+        // Only a real answer is worth remembering. A network blip or a backend
+        // restart must not hide the account features until the next full reload.
+        if (error instanceof ApiError && error.status < 500) cached = false;
+        else inflight = null;
         return false;
       });
   }

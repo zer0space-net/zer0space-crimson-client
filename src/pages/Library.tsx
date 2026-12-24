@@ -73,7 +73,9 @@ export default function Library() {
       const card = toCard(f);
       // Dedupe: the same title can live in several lists, so the "all" view would
       // otherwise show it once per list.
-      const id = `${card.kind}:${card.tmdb_id ?? card.anilist_id ?? card.title}`;
+      // By the backend's own key: seasons of one anime share a TMDB id, so keying
+      // on that would hide all but one of them.
+      const id = f.item_key;
       if (seen.has(id)) continue;
       seen.add(id);
       out.push(card);
@@ -108,6 +110,7 @@ export default function Library() {
     setList(name);
   }
 
+  if (available === null) return <Spinner label={t("common.loading")} />;
   if (available !== true)
     return (
       <>
@@ -239,7 +242,7 @@ export default function Library() {
             className={"btn btn-sm " + (list === "" ? "btn-primary" : "btn-ghost")}
             onClick={() => setList("")}
           >
-            {t("lib.all")} ({(data ?? []).length})
+            {t("lib.all")} ({new Set((data ?? []).map((f) => f.item_key)).size})
           </button>
           {lists.map((l) => (
             <button

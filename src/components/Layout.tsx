@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Outlet, NavLink, useNavigate, Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Outlet, NavLink, useLocation, useNavigate, useNavigationType, Link } from "react-router-dom";
 import Wordmark from "./Wordmark";
 import Starfield from "./Starfield";
 import Chibi from "./Chibi";
@@ -74,6 +74,13 @@ export default function Layout() {
   const { t, lang, setLang } = useI18n();
   const style = useStyle();
   const [q, setQ] = useState("");
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+
+  // A new page starts at its top. Back/forward keep the browser's own position.
+  useEffect(() => {
+    if (navigationType !== "POP") window.scrollTo(0, 0);
+  }, [pathname, navigationType]);
 
   function onSearch(e: React.FormEvent) {
     e.preventDefault();

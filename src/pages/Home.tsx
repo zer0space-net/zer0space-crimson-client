@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, type MediaCard, type ProgressItem } from "../lib/api";
+import { api, type MediaCard } from "../lib/api";
+import { continueCard } from "../lib/episodes";
 import { useAsync } from "../lib/useAsync";
 import { useAccount } from "../lib/useAccount";
 import { useI18n } from "../lib/i18n";
@@ -89,23 +90,15 @@ function Browse({
   );
 }
 
-// A continue-watching card resumes at the saved episode; the watch route is
-// TMDB-keyed, so an item without a tmdb id falls back to nothing (skipped).
-function resumeHref(it: ProgressItem): string | null {
-  if (it.media_type === "movie" && it.tmdb_id) return `/watch/movie/${it.tmdb_id}`;
-  if (it.tmdb_id && it.season_number != null && it.episode_number != null)
-    return `/watch/show/${it.tmdb_id}?s=${it.season_number}&e=${it.episode_number}`;
-  return null;
-}
-
 function ContinueWatching() {
   const available = useAccount();
   const { t } = useI18n();
   const { data } = useAsync(
-    (s) => (available === true ? api.continueWatching(s) : Promise.resolve([])),
+    (s) => (available === true ? api.recent(s) : Promise.resolve([])),
     [available],
   );
-  if (available !== true || !data || data.length === 0) return null;
+  const cards = (data ?? []).flatMap((item) => continueCard(item) ?? []);
+  if (available !== true || cards.length === 0) return null;
 
   return (
     <section className="section">
@@ -113,42 +106,30 @@ function ContinueWatching() {
         <h2>{t("home.continue")}</h2>
       </div>
       <div className="rail">
-        {data.map((it, i) => {
-          const href = resumeHref(it);
-          const pct =
-            it.position_seconds && it.duration_seconds && it.duration_seconds > 0
-              ? Math.min(100, Math.round((it.position_seconds / it.duration_seconds) * 100))
-              : 0;
-          const inner = (
-            <>
-              <div className="poster-img">
-                {it.poster ? <img src={it.poster} alt="" loading="lazy" /> : <div className="ph">{it.title}</div>}
-                {pct > 0 && (
-                  <div className="resume-bar" aria-hidden="true">
-                    <span style={{ width: `${pct}%` }} />
-                  </div>
-                )}
-              </div>
-              <div className="poster-title" title={it.title ?? ""}>
-                {it.title}
-              </div>
-              {it.season_number != null && it.episode_number != null && (
-                <div className="poster-meta">
-                  S{it.season_number} · E{it.episode_number}
+        {cards.map(({ item, href, episode, percent }) => (
+          <Link key={href} className="poster" to={href}>
+            <div className="poster-img">
+              {item.poster ? (
+                <img src={item.poster} alt="" loading="lazy" />
+              ) : (
+                <div className="ph">{item.title}</div>
+              )}
+              {percent > 0 && (
+                <div className="resume-bar" aria-hidden="true">
+                  <span style={{ width: `${percent}%` }} />
                 </div>
               )}
-            </>
-          );
-          return href ? (
-            <Link key={i} className="poster" to={href}>
-              {inner}
-            </Link>
-          ) : (
-            <div key={i} className="poster">
-              {inner}
             </div>
-          );
-        })}
+            <div className="poster-title" title={item.title ?? ""}>
+              {item.title}
+            </div>
+            {episode && (
+              <div className="poster-meta">
+                S{episode.season} · E{episode.episode}
+              </div>
+            )}
+          </Link>
+        ))}
       </div>
     </section>
   );
@@ -215,7 +196,10 @@ export default function Home() {
 
   if (trending.loading && shows.loading && movies.loading)
     return <Spinner label={t("common.loading")} />;
-  if (trending.error && shows.error && movies.error) return <ErrorBox error={trending.error} />;
+  // Any other failure keeps the page: the viewer's own rails do not depend on the
+  // catalogue, and `nothingAtAll` below explains what is missing.
+  if ((trending.error as { status?: number } | null)?.status === 401)
+    return <ErrorBox error={trending.error!} />;
 
   return (
     <>

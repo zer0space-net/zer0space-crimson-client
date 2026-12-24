@@ -12,6 +12,10 @@ async function searchAll(term: string, signal: AbortSignal): Promise<MediaCard[]
   const settled = await Promise.allSettled(
     kinds.map((k) => api.search(k, term, signal)),
   );
+  // Every index failing is an outage, not "nothing found".
+  const [first] = settled;
+  if (first.status === "rejected" && settled.every((r) => r.status === "rejected"))
+    throw first.reason;
   return settled.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
 }
 

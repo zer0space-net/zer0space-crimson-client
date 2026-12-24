@@ -10,10 +10,9 @@ type Avail = { loading: boolean; audio: string[]; sub: string[] };
 
 const LANG_ORDER = ["de", "en", "ja"];
 function classifyLang(label: string): string | null {
-  const l = label.toLowerCase();
-  if (/german|deutsch|ger/.test(l)) return "de";
-  if (/english|eng/.test(l)) return "en";
-  if (/japan|jpn|ja\b/.test(l)) return "ja";
+  if (/\b(german|deutsch|ger)\b/i.test(label)) return "de";
+  if (/\b(english|eng)\b/i.test(label)) return "en";
+  if (/\b(japanese|jpn|ja)\b/i.test(label)) return "ja";
   return null;
 }
 const LANG_LABEL: Record<string, string> = { de: "DE", en: "EN", ja: "JA" };
@@ -95,9 +94,15 @@ function plain(html: string | null | undefined): string {
     .trim();
 }
 
+// Keyed per title: the route element is reused when only the params change, and
+// the previous title's selected season would otherwise carry over.
 export default function Overview() {
-  const { t } = useI18n();
   const { kind = "show", id = "0" } = useParams<{ kind: Kind; id: string }>();
+  return <TitleOverview key={`${kind}/${id}`} kind={kind} id={id} />;
+}
+
+function TitleOverview({ kind, id }: { kind: Kind; id: string }) {
+  const { t } = useI18n();
   const numId = Number(id);
   const { data, loading, error } = useAsync(
     (s) => api.overview(kind as Kind, numId, s),
@@ -106,10 +111,13 @@ export default function Overview() {
 
   const seasons = data?.seasons ?? [];
   const [season, setSeason] = useState<number | null>(null);
-  // Default to the first real season once the overview loads.
+  // An AniList id names one season of a show, so open that one; else the first.
   useEffect(() => {
-    if (seasons.length) setSeason((cur) => cur ?? seasons[0].season_number);
-  }, [seasons]);
+    if (!data?.seasons?.length) return;
+    const own =
+      kind === "anime" ? data.seasons.find((s) => s.anilist_id === numId) : undefined;
+    setSeason((cur) => cur ?? (own ?? data.seasons[0]).season_number);
+  }, [data, kind, numId]);
 
   // Episodes are not in the overview — fetch them for the chosen season.
   const eps = useAsync(
@@ -128,7 +136,11 @@ export default function Overview() {
   );
 
   // Language/version availability for the chosen season (resolves E1 in the bg).
-  const firstEp = eps.data?.episodes_list?.[0]?.episode_number;
+  // The list may still be the previous season's while the new one loads.
+  const firstEp =
+    eps.data?.current_season === season
+      ? eps.data?.episodes_list?.[0]?.episode_number
+      : undefined;
   const avail = useAvailability(kind as Kind, data?.tmdb_id ?? null, season, firstEp);
 
   if (loading) return <Spinner label={t("ov.loading")} />;
@@ -137,6 +149,12 @@ export default function Overview() {
 
   const synopsis = data.summary?.trim() || plain(data.description);
   const year = data.year ? String(data.year).slice(0, 4) : null;
+  // Films have no season to play from here; they live on the movie pages, so the
+  // links go through search, which finds them by title.
+  const films = (data.extras ?? []).flatMap((x) => {
+    const name = x.title_english || x.title_romaji;
+    return x.anime_type === "MOVIE" && name ? [{ id: x.anilist_id, name, year: x.start_year }] : [];
+  });
 
   return (
     <>
@@ -276,6 +294,26 @@ export default function Overview() {
           ) : (
             <p className="faint">{t("ov.noEpisodes")}</p>
           )}
+        </section>
+      )}
+
+      {films.length > 0 && (
+        <section className="section">
+          <div className="section-head">
+            <h2>{t("home.movies")}</h2>
+          </div>
+          <div className="episode-list">
+            {films.map((f) => (
+              <Link
+                key={f.id}
+                className="episode-row"
+                to={`/search?q=${encodeURIComponent(f.name)}`}
+              >
+                <span className="episode-title">{f.name}</span>
+                {f.year && <span className="faint">{f.year}</span>}
+              </Link>
+            ))}
+          </div>
         </section>
       )}
 

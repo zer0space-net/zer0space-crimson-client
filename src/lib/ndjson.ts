@@ -6,6 +6,17 @@
 // newline arrives, so the UI can surface a source tile before the next one is
 // even resolved.
 
+// One damaged line (a proxy cutting the stream short, say) must not discard the
+// sources that arrived intact.
+function parse<T>(line: string): T | undefined {
+  if (!line) return undefined;
+  try {
+    return JSON.parse(line) as T;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function* readNdjson<T = unknown>(
   res: Response,
   signal?: AbortSignal,
@@ -24,11 +35,12 @@ export async function* readNdjson<T = unknown>(
       while ((nl = buffer.indexOf("\n")) !== -1) {
         const line = buffer.slice(0, nl).trim();
         buffer = buffer.slice(nl + 1);
-        if (line) yield JSON.parse(line) as T;
+        const item = parse<T>(line);
+        if (item !== undefined) yield item;
       }
     }
-    const tail = buffer.trim();
-    if (tail) yield JSON.parse(tail) as T;
+    const tail = parse<T>(buffer.trim());
+    if (tail !== undefined) yield tail;
   } finally {
     reader.cancel().catch(() => {});
   }

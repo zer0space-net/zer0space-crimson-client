@@ -89,6 +89,14 @@ export interface Overview {
   degraded?: boolean;
   notice?: string | null;
   play?: { tmdb_id: number; media_type: string };
+  // Anime only: films, OVAs and specials that belong to the show.
+  extras?: {
+    anilist_id: number;
+    anime_type?: string | null;
+    title_romaji?: string | null;
+    title_english?: string | null;
+    start_year?: number | null;
+  }[];
 }
 
 // /info/{tmdb}?season=N — episodes for one season, fetched lazily.
@@ -98,6 +106,7 @@ export interface SeasonEpisodes {
   current_season: number;
   available_seasons: number[];
   title?: string | null;
+  poster?: string | null;
   description?: string | null;
   episodes_list: EpisodeInfo[];
 }
@@ -174,14 +183,14 @@ async function send<T>(
   method: "POST" | "DELETE",
   path: string,
   body?: unknown,
-  signal?: AbortSignal,
+  keepalive = false,
 ): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     method,
     headers: authHeaders(body ? { "Content-Type": "application/json", Accept: "application/json" } : { Accept: "application/json" }),
     credentials: "include",
     body: body ? JSON.stringify(body) : undefined,
-    signal,
+    keepalive,
   });
   if (res.status === 401) throw new ApiError(401, "unauthorised");
   if (!res.ok) throw new ApiError(res.status, `${res.status} on ${path}`);
@@ -336,12 +345,20 @@ export const api = {
     if (sel.list_name) p.set("list_name", sel.list_name);
     return send<{ success: boolean }>("DELETE", `/account/favorites?${p.toString()}`);
   },
-  async continueWatching(signal?: AbortSignal): Promise<ProgressItem[]> {
-    const r = await getJson<{ items: ProgressItem[] }>("/account/continue-watching", signal);
+  // Latest episode per title, finished ones included. /account/continue-watching
+  // only sees unfinished rows, so finishing an episode there either drops the show
+  // or resurfaces an older half-watched episode instead of offering the next one.
+  async recent(signal?: AbortSignal): Promise<ProgressItem[]> {
+    const r = await getJson<{ items: ProgressItem[] }>("/account/recent?limit=40", signal);
     return r.items ?? [];
   },
+  async progress(signal?: AbortSignal): Promise<ProgressItem[]> {
+    const r = await getJson<{ progress: ProgressItem[] }>("/account/progress", signal);
+    return r.progress ?? [];
+  },
+  // keepalive: the last save happens while the page is being closed.
   saveProgress: (body: ProgressIn) =>
-    send<{ success: boolean }>("POST", "/account/progress", body),
+    send<{ success: boolean }>("POST", "/account/progress", body, true),
 
   // --- Watchlists ------------------------------------------------------------
   async watchlists(signal?: AbortSignal): Promise<Watchlist[]> {
