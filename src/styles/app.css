@@ -30,6 +30,14 @@
 }
 .search-inline input:focus { outline: none; width: 280px; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
+.to-dashboard {
+  flex: none; width: 44px; height: 44px; display: grid; place-items: center; margin-right: -10px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-dim);
+  transition: color 0.16s, background 0.16s;
+}
+.to-dashboard:hover { color: var(--text); background: rgba(255,255,255,0.05); text-decoration: none; }
+.to-dashboard svg { width: 20px; height: 20px; }
+
 /* --- Wordmark ------------------------------------------------------------ */
 .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--text); }
 .brand:hover { text-decoration: none; }
@@ -556,7 +564,9 @@
      does not fit on a 375 px row and it has a better home: the Search page,
      which carries the same field at every width. */
   .topbar .search-inline { display: none; }
-  .brand-mark { width: 30px; height: 30px; }
+  /* The way back to the dashboard takes the mark's place; both do not fit. */
+  .brand-mark { display: none; }
+  .to-dashboard { margin-right: -2px; }
   .wordmark { font-size: 0.88rem; letter-spacing: 0.08em; gap: 0.3em; }
   .wordmark-sub { display: none; }
 

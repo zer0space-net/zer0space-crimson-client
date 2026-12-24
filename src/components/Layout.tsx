@@ -95,6 +95,10 @@ export default function Layout() {
       <div className="app-shell">
         <header className="topbar">
           <div className="shell topbar-inner">
+            {/* A plain link: the dashboard is a different app, outside this router. */}
+            <a className="to-dashboard" href="/dashboard" aria-label={t("nav.dashboard")} title={t("nav.dashboard")}>
+              <DestIcon><path d="M9.5 16.5 5 12l4.5-4.5M5 12h10.5M13 4.5h4.6a1.9 1.9 0 0 1 1.9 1.9v11.2a1.9 1.9 0 0 1-1.9 1.9H13" /></DestIcon>
+            </a>
             <Wordmark />
             <button
               type="button"

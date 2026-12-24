@@ -13,6 +13,7 @@ type Dict = Record<string, string>;
 
 const de: Dict = {
   "nav.home": "Start",
+  "nav.dashboard": "Zurück zum Dashboard",
   "nav.catalogue": "Katalog",
   "nav.settings": "Einstellungen",
   "search.placeholder": "Suchen …",
@@ -153,6 +154,7 @@ const de: Dict = {
 
 const en: Dict = {
   "nav.home": "Home",
+  "nav.dashboard": "Back to the dashboard",
   "nav.catalogue": "Catalogue",
   "nav.settings": "Settings",
   "search.placeholder": "Search …",
